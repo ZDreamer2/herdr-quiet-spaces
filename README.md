@@ -8,7 +8,7 @@ These are screenshots of Herdr App with example Git checkouts and simulated agen
 
 ## Reading a row
 
-- **Left:** `!` needs you, `✓` finished while you were away, a spinner means working. Idle and shell-only Spaces stay blank. Herdr chooses one mark across **all tabs and panes**, in that priority order. A check means *an unseen result*, not *everyone finished*. Reading that result may reveal a still-working agent. The rail uses the same marks next to Space numbers.
+- **Left:** `!` needs you, a solid dot means an agent finished while you were away, a spinner means working. Idle and shell-only Spaces stay blank. Herdr chooses one mark across **all tabs and panes**, in that priority order. The dot means *an unseen result*, not *everyone finished*. Reading that result may reveal a still-working agent. The rail uses the same marks next to Space numbers.
 - **Middle:** the Space name, including any emoji you chose. Worktrees are indented under their checkout. Click to switch, drag to reorder, right-click for Herdr's usual menu. The Color item still affects other views such as the picker, not this list.
 - **Right:** branch, `*` for uncommitted changes, and `↑`/`↓` for commits ahead of/behind the locally known upstream. `master` and branches that repeat the Space name are omitted; their marks and counts are not. `main` is shown. No fetches.
 
@@ -56,7 +56,7 @@ node --test test/*.test.mjs   # Node 22.19+ and Git, no npm install
 herdr-app check mods/quiet-spaces
 ```
 
-Also try a Space with one working tab and one unseen result: the check should turn back into a spinner when you read the result. Check a linked worktree separately from its parent and a dirty `master` with upstream counts. The native checker does not exercise deferred Git results or actual layout.
+Also try a Space with one working tab and one unseen result: the dot should turn back into a spinner when you read the result. Check a linked worktree separately from its parent and a dirty `master` with upstream counts. The native checker does not exercise deferred Git results or actual layout.
 
 ## License
 

@@ -52,7 +52,7 @@ function statusMark(status, t, rail = false) {
   const cell = h_flex().size(size).flex_none().items_center().justify_center();
   if (status === "blocked") return cell.rounded(4).bg(t.blocked + "26").text_color(t.blocked)
     .font_bold().text_size(rail ? 10 : 12).child("!");
-  if (status === "done") return cell.child(svg("mods/workspace-chrome/check.svg").size(size).text_color(t.done));
+  if (status === "done") return cell.child(div().size(7).rounded_full().bg(t.done));
   if (status === "working") return cell.child(svg("mods/workspace-chrome/spinner.svg").size(size - 2).text_color(t.working).spin(1000));
   return cell;
 }
