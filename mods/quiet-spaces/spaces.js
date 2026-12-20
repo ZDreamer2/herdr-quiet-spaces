@@ -53,6 +53,7 @@ function statusMark(status, t, rail = false) {
   if (status === "blocked") return cell.rounded(4).bg(t.blocked + "26").text_color(t.blocked)
     .font_bold().text_size(rail ? 10 : 12).child("!");
   if (status === "done") return cell.child(div().size(7).rounded_full().bg(t.done));
+  if (status === "idle") return cell.child(div().size(7).rounded_full().border(1.5).border_color(t.idle ?? t.dim));
   if (status === "working") return cell.child(svg("mods/workspace-chrome/spinner.svg").size(size - 2).text_color(t.working).spin(1000));
   return cell;
 }
