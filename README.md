@@ -8,11 +8,11 @@ These are screenshots of Herdr App with example Git checkouts and simulated agen
 
 ## Reading a row
 
-- **Left:** `!` needs you, a solid dot means an agent finished while you were away, a spinner means working. A muted ring means agents are present and all are idle. Spaces without agents stay blank. Herdr chooses one mark across **all tabs and panes**, in that priority order. The dot means *an unseen result*, not *everyone finished*. Reading that result may reveal a still-working agent. The rail uses the same marks next to Space numbers.
+- **Left:** a spinner while any agent in any tab or pane is working. Once the last one stops, `!` means someone needs your input. If nobody is waiting for input, a solid dot means there’s an unseen result. A muted ring means all agents are idle. Spaces without agents stay blank. The rail uses the same marks next to Space numbers.
 - **Middle:** the Space name, including any emoji you chose. Worktrees are indented under their checkout. Click to switch, drag to reorder, right-click for Herdr's usual menu. The Color item still affects other views such as the picker, not this list.
 - **Right:** branch, `*` for uncommitted changes, and `↑`/`↓` for commits ahead of/behind the locally known upstream. `master` and branches that repeat the Space name are omitted; their marks and counts are not. `main` is shown. No fetches.
 
-The Agents panel, tab bar, machine controls and keyboard shortcuts remain Herdr's. Quiet Spaces uses the built-in Space status, not terminal output or a second agent detector. A program must report that it's waiting for input; background helpers without panes do not independently change the Space mark.
+The Agents panel, tab bar, machine controls and keyboard shortcuts remain Herdr's. Quiet Spaces checks pane statuses for active work and otherwise uses Herdr's built-in Space status. A program must report that it's waiting for input; background helpers without panes do not independently change the Space mark.
 
 ## Try it
 
@@ -56,7 +56,7 @@ node --test test/*.test.mjs   # Node 22.19+ and Git, no npm install
 herdr-app check mods/quiet-spaces
 ```
 
-In both the sidebar and rail, check that a single agent’s solid dot becomes a ring when you read its result and disappears when you close the agent. Also try a Space with one working tab and one unseen result: the dot should turn back into a spinner when you read the result. Check a linked worktree separately from its parent and a dirty `master` with upstream counts. The native checker does not exercise deferred Git results or actual layout.
+In both the sidebar and rail, check that a single agent’s solid dot becomes a ring when you read its result and disappears when you close the agent. Try a working agent alongside a blocked agent in the same split tab and alongside an unread result in another tab. The spinner should stay until work stops, then give way to the question or unread dot. Check a linked worktree separately from its parent and a dirty `master` with upstream counts. The native checker does not exercise deferred Git results or actual layout.
 
 ## License
 

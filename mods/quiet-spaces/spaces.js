@@ -1,27 +1,12 @@
 // Adapted from Herdr App v0.1.21 sheet-side/spaces.js (Apache-2.0).
 // Keep its worktree ordering, machine controls, Git ref watches and navigation.
-// Replace identity colors with the app's per-Space rollup and a compact Git tail.
+// Replace identity colors with a per-Space status mark and a compact Git tail.
 import { div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { spaces, machines, panes, run, openOverlay, exec, hc, watchFolder, window, checking } from "herdr";
 import { DirtyChecks } from "./dirty.js";
+import { spaceInfo } from "./space-info.js";
 
-function spaceLocations(sp, ps) {
-  const spaceByTab = new Map();
-  const cwdBySpace = new Map();
-  for (const s of sp) for (const tab of s.tabs ?? []) spaceByTab.set(tab.id, s.id);
-  // Pane order decides the first live folder, even for a space with multiple tabs.
-  for (const pane of ps) {
-    const id = spaceByTab.get(pane.tab);
-    if (id && pane.cwd && !cwdBySpace.has(id)) cwdBySpace.set(id, pane.cwd);
-  }
-  const locations = sp.map(s => {
-    const machine = s.machine ?? null;
-    const cwd = cwdBySpace.get(s.id) ?? s.folder;
-    return { machine, cwd, key: JSON.stringify([machine, cwd]) };
-  });
-  return { spaceByTab, locations };
-}
 const RAIL_CELL = 32;
 const railCell = (el) => h_flex().flex_none().justify_center().child(el);
 // Changes made outside Herdr (an editor's save, a commit in another app): looked
@@ -45,7 +30,6 @@ async function both(a, b) {
 // selector, modifier or joiner can signal that we matched only part of a glyph.
 const EMOJI = /^(?:[#*0-9]\uFE0F?\u20E3|\p{Regional_Indicator}{2}|(?:\p{Emoji_Presentation}|(?=[\u{1F000}-\u{1FFFF}])\p{Extended_Pictographic}|\p{Extended_Pictographic}(?=\uFE0F)|\p{Emoji_Modifier_Base}(?=\p{Emoji_Modifier}))\uFE0F?[\p{Emoji_Modifier}\u{E0020}-\u{E007F}]*(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)(?![\p{Grapheme_Extend}\p{Emoji_Modifier}\u200D])/u;
 
-// Herdr already aggregates all panes across tabs: blocked > done > working > idle.
 // Reserve the same column even for quiet rows and indented worktrees.
 function statusMark(status, t, rail = false) {
   const size = rail ? 11 : 16;
@@ -126,7 +110,7 @@ export class SpaceList {
   // a machine that is back, and repos in view whose fallback is due.
   due(now, sp, ps, ms) {
     // Moved there: what it knew of that place may be old.
-    const { spaceByTab, locations } = spaceLocations(sp, ps);
+    const { spaceByTab, locations } = spaceInfo(sp, ps);
     const at = Object.fromEntries(sp.map((s, i) => [s.id, locations[i].key]));
     const placeByKey = new Map();
     for (const loc of locations) if (loc.cwd) placeByKey.set(loc.key, loc.machine);
@@ -333,13 +317,13 @@ export class SpaceList {
 
   // Spaces in order, each worktree space moved under its main checkout's.
   ordered(sp, ms) {
-    const { locations } = spaceLocations(sp, panes());
+    const { locations, statusBySpace } = spaceInfo(sp, panes());
     const now = Date.now();
     const list = sp.map((w, i) => {
       const key = locations[i].key;
       if (!this.shown.has(w.id) && (key in this.git || now - (this.born[w.id] ??= now) > 1500))
         this.shown.add(w.id);
-      return { w, i, g: this.git[key] ?? null };
+      return { w, i, status: statusBySpace.get(w.id), g: this.git[key] ?? null };
     });
     const mains = new Set(list.filter((r) => r.g && !r.g.linked).map((r) => r.g.repo));
     const nested = (r) => r.g?.linked && mains.has(r.g.repo);
@@ -465,7 +449,7 @@ export class SpaceList {
     });
   }
 
-  row({ w, i, g, tree }, t, fromIndex, sp) {
+  row({ w, i, status, g, tree }, t, fromIndex, sp) {
     const on = w.active;
     return v_flex()
       .relative()
@@ -512,14 +496,14 @@ export class SpaceList {
         h_flex()
           .gap(7)
           .items_center()
-          .child(statusMark(w.status, t))
+          .child(statusMark(status, t))
           .when(tree, el => el.child(svg("mods/workspace-chrome/branch.svg").size(13).flex_none().text_color(t.dim)))
           .child(div().flex_initial().min_w(38).truncate().tooltip(w.name).text_color(on ? t.foreground : t.muted).child(w.name))
           .when(Boolean(g), el => el.child(gitTail(g, w.name, t))),
       );
   }
 
-  compact({ w, i }, t) {
+  compact({ w, i, status }, t) {
     return railCell(h_flex()
       .id(`space-${w.id}`)
       .relative()
@@ -534,6 +518,6 @@ export class SpaceList {
       .on_mouse_down("right", () => this.menu(w))
       .tooltip(w.name)
       .child(div().w(17).text_size(11.5).text_color(w.active ? t.foreground : t.muted).child(String(i + 1)))
-      .child(statusMark(w.status, t, true)));
+      .child(statusMark(status, t, true)));
   }
 }
